@@ -1,5 +1,6 @@
 using SteamRouteTool.Models;
 using SteamRouteTool.Services;
+using SteamRouteTool.ViewModels;
 
 namespace SteamRouteTool.Tests;
 
@@ -15,6 +16,27 @@ public class PresetLogicTests
     static readonly Pop Waw = new Pop("waw", "Warsaw (Poland)", [Waw1, Waw2]);
     static readonly Pop Fra = new Pop("fra", "Frankfurt (Germany)", [Fra1]);
     static readonly Pop[] Pops = [Ams, Waw, Fra];
+
+    [Fact]
+    public void RelayGroup_ReportsMixedDraftAndCanChangeEveryAddress()
+    {
+        RelayGroup group = new(Ams, new HashSet<Relay>());
+        string? updated = null;
+        group.PropertyChanged += (_, e) => updated = e.PropertyName;
+
+        Assert.False(group.IsBlocked);
+        group.Relays[0].Blocked = true;
+        Assert.Equal(nameof(RelayGroup.IsBlocked), updated);
+        Assert.Null(group.IsBlocked);
+
+        group.IsBlocked = true;
+        Assert.True(group.IsBlocked);
+        Assert.All(group.Relays, relay => Assert.True(relay.Blocked));
+
+        group.IsBlocked = false;
+        Assert.False(group.IsBlocked);
+        Assert.All(group.Relays, relay => Assert.False(relay.Blocked));
+    }
 
     [Fact]
     public void Capture_SavesWholeRoutesByCodeAndPartlyBlockedRoutesByRelay()
