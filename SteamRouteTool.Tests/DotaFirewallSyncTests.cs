@@ -67,4 +67,18 @@ public class DotaFirewallSyncTests
         Assert.Equal(spec.Ports, (string)rules.Single.RemotePorts);
         Assert.Equal(spec.Executable, (string)rules.Single.ApplicationName);
     }
+
+    [Fact]
+    public void SnapshotCanRestoreTheExactRulesAfterAnAutomaticChange()
+    {
+        var (firewall, rules, original) = SetUp();
+        IReadOnlyList<DotaFirewall.Rule> snapshot = firewall.Snapshot();
+        firewall.Replace([original with { Ports = "27100", Addresses = "203.0.113.8" }]);
+
+        firewall.Restore(snapshot);
+
+        Assert.Equal(original.Ports, (string)rules.Single.RemotePorts);
+        Assert.Equal(original.Addresses, (string)rules.Single.RemoteAddresses);
+        Assert.Equal(original.Executable, (string)rules.Single.ApplicationName);
+    }
 }

@@ -1,9 +1,10 @@
 <Window x:Class="SteamRouteTool.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:SteamRouteTool.Localization"
         xmlns:views="clr-namespace:SteamRouteTool.Views"
         x:Name="ShellWindow"
-        Title="Dota 2 网络助手" Icon="DotaNetwork.ico"
+        Title="{l:Tr AppTitle}" Icon="DotaNetwork.ico"
         Width="1180" Height="720" MinWidth="860" MinHeight="520" WindowStartupLocation="CenterScreen">
   <Grid>
     <Grid.ColumnDefinitions>
@@ -14,34 +15,40 @@
     <DockPanel Margin="8,12,8,12">
       <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="12,0,12,20">
         <Image Source="DotaNetwork.ico" Width="22" Height="22" />
-        <TextBlock Text="Dota 2 网络助手" FontSize="15" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center" />
+        <TextBlock Text="{l:Tr AppTitle}" FontSize="15" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center" />
       </StackPanel>
       <DockPanel DockPanel.Dock="Bottom" Margin="12,8">
         <Button DockPanel.Dock="Right" Click="OpenProject" Style="{StaticResource IconLinkButton}"
-                ToolTip="项目源码" AutomationProperties.Name="项目源码">
+                ToolTip="{l:Tr SourceCode}" AutomationProperties.Name="{l:Tr SourceCode}">
           <!-- The GitHub mark (Octicons, MIT), from the upstream sidebar. -->
           <Path Width="16" Height="16" Stretch="Uniform" Fill="{DynamicResource TextFillColorSecondaryBrush}"
                 Data="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z" />
         </Button>
         <TextBlock Text="{Binding VersionText, ElementName=ShellWindow}" Style="{StaticResource SecondaryText}" VerticalAlignment="Center" />
       </DockPanel>
-      <ListBox x:Name="Navigation" SelectedIndex="0" BorderThickness="0" Background="Transparent" AutomationProperties.Name="页面">
-        <ListBoxItem x:Name="DiagnosticsPage" AutomationProperties.Name="目的地测速">
+      <ListBox x:Name="Navigation" SelectedIndex="0" BorderThickness="0" Background="Transparent" AutomationProperties.Name="{l:Tr Navigation}">
+        <ListBoxItem x:Name="DiagnosticsPage" AutomationProperties.Name="{l:Tr Diagnostics}">
           <StackPanel Orientation="Horizontal" Margin="4,6">
             <TextBlock Text="&#xE9D9;" Style="{StaticResource Icon}" Width="30" />
-            <TextBlock Text="目的地测速" VerticalAlignment="Center" />
+            <TextBlock Text="{l:Tr Diagnostics}" VerticalAlignment="Center" />
           </StackPanel>
         </ListBoxItem>
-        <ListBoxItem x:Name="ManagementPage" AutomationProperties.Name="中继管理">
+        <ListBoxItem x:Name="ManagementPage" AutomationProperties.Name="{l:Tr Management}">
           <StackPanel Orientation="Horizontal" Margin="4,6">
             <TextBlock Text="&#xE701;" Style="{StaticResource Icon}" Width="30" />
-            <TextBlock Text="中继管理" VerticalAlignment="Center" />
+            <TextBlock Text="{l:Tr Management}" VerticalAlignment="Center" />
           </StackPanel>
         </ListBoxItem>
-        <ListBoxItem x:Name="AboutPage" AutomationProperties.Name="关于">
+        <ListBoxItem x:Name="SettingsPage" AutomationProperties.Name="{l:Tr Settings}">
+          <StackPanel Orientation="Horizontal" Margin="4,6">
+            <TextBlock Text="&#xE713;" Style="{StaticResource Icon}" Width="30" />
+            <TextBlock Text="{l:Tr Settings}" VerticalAlignment="Center" />
+          </StackPanel>
+        </ListBoxItem>
+        <ListBoxItem x:Name="AboutPage" AutomationProperties.Name="{l:Tr About}">
           <StackPanel Orientation="Horizontal" Margin="4,6">
             <TextBlock Text="&#xE946;" Style="{StaticResource Icon}" Width="30" />
-            <TextBlock Text="关于" VerticalAlignment="Center" />
+            <TextBlock Text="{l:Tr About}" VerticalAlignment="Center" />
           </StackPanel>
         </ListBoxItem>
       </ListBox>
@@ -52,34 +59,22 @@
       <Grid Margin="28,20,28,16">
         <views:DiagnosticsView DataContext="{Binding Diagnostics}"
             Visibility="{Binding IsSelected, ElementName=DiagnosticsPage, Converter={StaticResource VisibleWhen}}" />
-        <views:ManagementView DataContext="{Binding Management}"
+        <views:ManagementView x:Name="ManagementContent" DataContext="{Binding Management}"
             Visibility="{Binding IsSelected, ElementName=ManagementPage, Converter={StaticResource VisibleWhen}}" />
+        <views:SettingsView DataContext="{Binding Settings}"
+            Visibility="{Binding IsSelected, ElementName=SettingsPage, Converter={StaticResource VisibleWhen}}" />
         <ScrollViewer DataContext="{Binding Management}" VerticalScrollBarVisibility="Auto"
             Visibility="{Binding IsSelected, ElementName=AboutPage, Converter={StaticResource VisibleWhen}}">
           <StackPanel>
-            <TextBlock Text="关于" Style="{StaticResource PageTitle}" Margin="0,0,0,14" />
+            <TextBlock Text="{l:Tr About}" Style="{StaticResource PageTitle}" Margin="0,0,0,14" />
             <Border Style="{StaticResource Card}">
               <StackPanel>
-                <TextBlock Text="Dota 2 网络助手" FontSize="18" FontWeight="SemiBold" />
+                <TextBlock Text="{l:Tr AppTitle}" FontSize="18" FontWeight="SemiBold" />
                 <TextBlock Margin="0,8,0,0" TextWrapping="Wrap"
-                           Text="社区工具，独立于 Valve。基于 eyyMinda 的 Steam Route Tool 和 Froody 的原始项目，按 GPL-3.0 发布。" />
+                           Text="{l:Tr AboutCredits}" />
                 <TextBlock Margin="0,8,0,0" Style="{StaticResource SecondaryText}"
-                           Text="服务器配置保存在本机。最小化或关闭窗口可留在托盘继续监听 Dota 2 启动，右键托盘图标可退出。" />
+                           Text="{l:Tr AboutTray}" />
               </StackPanel>
-            </Border>
-            <Border Style="{StaticResource Card}">
-              <DockPanel>
-                <ComboBox DockPanel.Dock="Right" MinWidth="116" SelectedValuePath="Tag" SelectedValue="{Binding Theme}"
-                          AutomationProperties.Name="外观">
-                  <ComboBoxItem Content="跟随系统" Tag="System" />
-                  <ComboBoxItem Content="浅色" Tag="Light" />
-                  <ComboBoxItem Content="深色" Tag="Dark" />
-                </ComboBox>
-                <StackPanel Orientation="Horizontal">
-                  <TextBlock Text="&#xE790;" Style="{StaticResource Icon}" Margin="0,0,12,0" />
-                  <TextBlock Text="外观" VerticalAlignment="Center" />
-                </StackPanel>
-              </DockPanel>
             </Border>
           </StackPanel>
         </ScrollViewer>

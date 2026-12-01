@@ -1,0 +1,74 @@
+<UserControl x:Class="SteamRouteTool.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:SteamRouteTool.Localization">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel MaxWidth="850" HorizontalAlignment="Stretch">
+      <TextBlock Text="{l:Tr Settings}" Style="{StaticResource PageTitle}" Margin="0,0,0,16" />
+      <TextBlock Text="{l:Tr General}" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8" />
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <DockPanel Margin="0,0,0,12">
+            <ComboBox DockPanel.Dock="Right" MinWidth="120" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" DisplayMemberPath="Name" />
+            <TextBlock Text="{l:Tr Language}" VerticalAlignment="Center" />
+          </DockPanel>
+          <DockPanel Margin="0,0,0,12">
+            <ComboBox DockPanel.Dock="Right" MinWidth="120" SelectedValuePath="Tag" SelectedValue="{Binding Management.Theme}">
+              <ComboBoxItem Content="{l:Tr SystemTheme}" Tag="System" />
+              <ComboBoxItem Content="{l:Tr LightTheme}" Tag="Light" />
+              <ComboBoxItem Content="{l:Tr DarkTheme}" Tag="Dark" />
+            </ComboBox>
+            <TextBlock Text="{l:Tr Appearance}" VerticalAlignment="Center" />
+          </DockPanel>
+          <CheckBox Content="{l:Tr AutoMeasure}" IsChecked="{Binding AutoMeasure}" Margin="0,4" />
+          <TextBlock Text="{l:Tr AutoMeasureDescription}" Style="{StaticResource SecondaryText}" Margin="22,0,0,8" />
+          <CheckBox Content="{l:Tr AutoBlockLatency}" IsChecked="{Binding AutoBlockHighLatency}" Margin="0,4" />
+          <TextBlock Text="{l:Tr AutoBlockDescription}"
+                     Style="{StaticResource SecondaryText}" Margin="22,0,0,8" />
+          <StackPanel Orientation="Horizontal" Margin="22,0,0,4">
+            <TextBlock Text="{l:Tr LatencyThreshold}" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <TextBox Text="{Binding LatencyThresholdMs, UpdateSourceTrigger=LostFocus}" Width="70" />
+            <TextBlock Text="{l:Tr Milliseconds}" VerticalAlignment="Center" Margin="8,0,0,0" />
+          </StackPanel>
+          <CheckBox Content="{l:Tr AutoBlockNew}" IsChecked="{Binding BlockNewRoutes}" Margin="0,8,0,4" />
+          <TextBlock Text="{l:Tr AutoBlockNewDescription}"
+                     Style="{StaticResource SecondaryText}" Margin="22,0,0,0" />
+        </StackPanel>
+      </Border>
+      <TextBlock Text="{l:Tr StartupAndTray}" FontSize="16" FontWeight="SemiBold" Margin="0,4,0,8" />
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <CheckBox Content="{l:Tr StartWindows}" IsChecked="{Binding StartWithWindows}" IsEnabled="{Binding CanChangeStartup}" Margin="0,4" />
+          <TextBlock Text="{l:Tr StartWindowsDescription}" Style="{StaticResource SecondaryText}" Margin="22,0,0,8" />
+          <CheckBox Content="{l:Tr CloseTray}" IsChecked="{Binding CloseToTray}" Margin="0,4" />
+          <CheckBox Content="{l:Tr MinimizeTray}" IsChecked="{Binding MinimizeToTray}" Margin="0,4" />
+          <CheckBox Content="{l:Tr UnblockExit}" IsChecked="{Binding UnblockOnExit}" Margin="0,8,0,4" />
+          <TextBlock Text="{l:Tr UnblockExitDescription}"
+                     Style="{StaticResource SecondaryText}" Margin="22,0,0,0" />
+        </StackPanel>
+      </Border>
+      <TextBlock Text="{l:Tr Updates}" FontSize="16" FontWeight="SemiBold" Margin="0,4,0,8" />
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <CheckBox Content="{l:Tr AutoUpdateCheck}" IsChecked="{Binding CheckForUpdates}" Margin="0,4,0,8" />
+          <TextBlock Text="{Binding UpdateStatus}" Style="{StaticResource SecondaryText}" Margin="0,0,0,8" />
+          <WrapPanel>
+            <Button Content="{l:Tr CheckUpdates}" Command="{Binding CheckUpdatesCommand}" IsEnabled="{Binding CanCheckUpdates}" Margin="0,0,8,0" />
+            <Button Content="{l:Tr OpenReleases}" Command="{Binding OpenReleasesCommand}" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+      <TextBlock Text="{l:Tr FilesFirewall}" FontSize="16" FontWeight="SemiBold" Margin="0,4,0,8" />
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <TextBlock Text="{Binding SettingsFolder}" Style="{StaticResource SecondaryText}" Margin="0,0,0,8" />
+          <WrapPanel>
+            <Button Content="{l:Tr OpenSettingsFolder}" Command="{Binding OpenSettingsFolderCommand}" Margin="0,0,8,0" />
+            <Button Content="{l:Tr OpenFirewall}" Command="{Binding OpenFirewallCommand}" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+      <TextBlock Text="{Binding Status}" Style="{StaticResource SecondaryText}" TextWrapping="Wrap" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

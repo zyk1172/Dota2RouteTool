@@ -1,6 +1,7 @@
 <UserControl x:Class="SteamRouteTool.Views.DiagnosticsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:SteamRouteTool.Localization">
   <UserControl.Resources>
     <Style x:Key="RouteColumnHeader" TargetType="TextBlock" BasedOn="{StaticResource Overline}">
       <Setter Property="Margin" Value="0" />
@@ -26,18 +27,18 @@
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
         <StackPanel Margin="0,0,24,0">
           <TextBlock Text="{Binding CandidateCount}" Style="{StaticResource BigNumber}" />
-          <TextBlock Text="候选线路" Style="{StaticResource SecondaryText}" />
+          <TextBlock Text="{l:Tr Candidates}" Style="{StaticResource SecondaryText}" />
         </StackPanel>
         <StackPanel>
           <TextBlock Text="{Binding EstimatedCount}" Style="{StaticResource BigNumber}"
                      Foreground="{DynamicResource PingGoodBrush}" />
-          <TextBlock Text="可估算" Style="{StaticResource SecondaryText}" />
+          <TextBlock Text="{l:Tr Estimable}" Style="{StaticResource SecondaryText}" />
         </StackPanel>
       </StackPanel>
       <StackPanel>
-        <TextBlock Text="目的地测速" Style="{StaticResource PageTitle}" />
+        <TextBlock Text="{l:Tr Diagnostics}" Style="{StaticResource PageTitle}" />
         <ListBox x:Name="DiagnosticRealm" Style="{StaticResource GameTabs}" ItemsSource="{Binding Realms}" SelectedItem="{Binding SelectedRealm}"
-                 AutomationProperties.Name="服务器类型" HorizontalAlignment="Left" />
+                 AutomationProperties.Name="{l:Tr Realm}" HorizontalAlignment="Left" />
       </StackPanel>
     </DockPanel>
 
@@ -51,22 +52,32 @@
         <Border Style="{StaticResource HeroCard}" />
         <Border Style="{StaticResource AccentWash}" />
         <StackPanel Margin="18,10">
-          <TextBlock Text="匹配目的地" Style="{StaticResource Overline}" Margin="0,0,0,4" />
+          <TextBlock Text="{l:Tr Destination}" Style="{StaticResource Overline}" Margin="0,0,0,4" />
           <DockPanel Margin="0,0,0,6">
             <Button x:Name="SnapshotActions" DockPanel.Dock="Right" Style="{StaticResource RoundIconButton}" Margin="8,0,0,0"
-                    Click="OpenSnapshotActions" ToolTip="服务器配置操作" AutomationProperties.Name="服务器配置操作">
+                    Click="OpenSnapshotActions" ToolTip="{l:Tr SnapshotActions}" AutomationProperties.Name="{l:Tr SnapshotActions}">
               <TextBlock Text="&#xE712;" Style="{StaticResource Icon}" FontSize="14" />
               <Button.ContextMenu>
                 <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
-                  <MenuItem Header="立即刷新" Command="{Binding RefreshCommand}" />
-                  <MenuItem Header="导入快照" Command="{Binding ImportSnapshotCommand}" />
-                  <MenuItem Header="导出快照" Command="{Binding ExportSnapshotCommand}" />
+                  <MenuItem Header="{l:Tr RefreshNow}" Command="{Binding RefreshCommand}" />
+                  <MenuItem Header="{l:Tr ImportSnapshot}" Command="{Binding ImportSnapshotCommand}" />
+                  <MenuItem Header="{l:Tr ExportSnapshot}" Command="{Binding ExportSnapshotCommand}" />
                 </ContextMenu>
               </Button.ContextMenu>
             </Button>
             <ComboBox x:Name="DiagnosticDestination" ItemsSource="{Binding Destinations}" SelectedItem="{Binding SelectedDestination}"
-                      DisplayMemberPath="Name" AutomationProperties.Name="匹配目的地" VerticalAlignment="Center" />
+                      DisplayMemberPath="DisplayName" AutomationProperties.Name="{l:Tr Destination}" VerticalAlignment="Center"
+                      DropDownOpened="DestinationOpened" DropDownClosed="DestinationClosed"
+                      SelectionChanged="DestinationChanged" PreviewKeyDown="DestinationKeyDown">
+              <ComboBox.ItemContainerStyle>
+                <Style TargetType="ComboBoxItem">
+                  <EventSetter Event="PreviewMouseLeftButtonUp" Handler="DestinationItemMouseUp" />
+                </Style>
+              </ComboBox.ItemContainerStyle>
+            </ComboBox>
           </DockPanel>
+          <TextBlock Text="{Binding LatencyRuleDescription}" Style="{StaticResource SecondaryText}"
+                     Visibility="{Binding AutoBlockHighLatency, Converter={StaticResource VisibleWhen}}" />
           <TextBlock Text="{Binding SnapshotStatus}" Style="{StaticResource SecondaryText}" />
           <TextBlock Text="{Binding RefreshStatus}" Style="{StaticResource SecondaryText}" />
           <TextBlock Text="{Binding Message}" Style="{StaticResource SecondaryText}"
@@ -77,18 +88,27 @@
         <StackPanel VerticalAlignment="Center">
           <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
             <TextBlock Text="&#xE945;" Style="{StaticResource Icon}" Margin="0,0,6,0" />
-            <TextBlock Text="线路测速" FontSize="16" FontWeight="Bold" />
+            <TextBlock Text="{l:Tr RouteMeasurement}" FontSize="16" FontWeight="Bold" />
           </StackPanel>
           <StackPanel Orientation="Horizontal">
-            <Button Content="测量线路" Command="{Binding MeasureCommand}" Style="{StaticResource AutoApply}" />
-            <Button Content="取消" Command="{Binding CancelMeasurementCommand}" IsEnabled="{Binding IsMeasuring}"
-                    Style="{StaticResource AutoApply}" Margin="6,0,0,0" AutomationProperties.Name="取消测速" />
+            <Button Content="{l:Tr MeasureRoutes}" Command="{Binding MeasureCommand}" Style="{StaticResource AutoApply}" />
+            <Button Content="{l:Tr Cancel}" Command="{Binding CancelMeasurementCommand}" IsEnabled="{Binding IsMeasuring}"
+                    Style="{StaticResource AutoApply}" Margin="6,0,0,0" AutomationProperties.Name="{l:Tr CancelMeasurement}" />
           </StackPanel>
         </StackPanel>
       </Border>
     </Grid>
 
-    <TextBlock Grid.Row="2" Text="{Binding ResultStatus}" Style="{StaticResource SecondaryText}" Margin="0,0,0,6" />
+    <StackPanel Grid.Row="2" Margin="0,0,0,6">
+      <TextBlock Text="{Binding ResultStatus}" Style="{StaticResource SecondaryText}" />
+      <WrapPanel Margin="0,6,0,0">
+        <TextBlock Text="{l:Tr RecommendCount}" VerticalAlignment="Center" Margin="0,0,6,0" />
+        <TextBox Text="{Binding RecommendationCount, UpdateSourceTrigger=LostFocus}" Width="45" Margin="0,0,6,0" />
+        <Button Content="{l:Tr PreviewRecommendation}" Command="{Binding PreviewRecommendationCommand}" Margin="0,0,6,0" />
+        <Button Content="{l:Tr ApplyRecommendation}" Command="{Binding ApplyRecommendationCommand}" IsEnabled="{Binding CanApplyRecommendation}" />
+      </WrapPanel>
+      <TextBlock Text="{Binding Recommendation}" Style="{StaticResource SecondaryText}" Margin="0,4,0,0" />
+    </StackPanel>
     <DockPanel Grid.Row="3">
       <Grid DockPanel.Dock="Top" Margin="0,0,5,4">
         <Grid.ColumnDefinitions>
@@ -100,15 +120,15 @@
           <ColumnDefinition Width="72" />
           <ColumnDefinition Width="126" />
         </Grid.ColumnDefinitions>
-        <TextBlock Grid.Column="1" Text="入口中继" Style="{StaticResource RouteColumnHeader}" />
-        <TextBlock Grid.Column="2" Text="目的地节点" Style="{StaticResource RouteColumnHeader}" />
-        <TextBlock Grid.Column="3" Text="本机实测" Style="{StaticResource RouteColumnHeader}" TextAlignment="Center" />
-        <TextBlock Grid.Column="4" Text="中继段典型" Style="{StaticResource RouteColumnHeader}" TextAlignment="Center" />
-        <TextBlock Grid.Column="5" Text="总估算" Style="{StaticResource RouteColumnHeader}" TextAlignment="Center" />
-        <TextBlock Grid.Column="6" Text="状态" Style="{StaticResource RouteColumnHeader}" Margin="8,0,0,0" />
+        <TextBlock Grid.Column="1" Text="{l:Tr EntryRelay}" Style="{StaticResource RouteColumnHeader}" />
+        <TextBlock Grid.Column="2" Text="{l:Tr TargetNode}" Style="{StaticResource RouteColumnHeader}" />
+        <TextBlock Grid.Column="3" Text="{l:Tr EntryPing}" Style="{StaticResource RouteColumnHeader}" TextAlignment="Center" />
+        <TextBlock Grid.Column="4" Text="{l:Tr TypicalPing}" Style="{StaticResource RouteColumnHeader}" TextAlignment="Center" />
+        <TextBlock Grid.Column="5" Text="{l:Tr TotalEstimate}" Style="{StaticResource RouteColumnHeader}" TextAlignment="Center" />
+        <TextBlock Grid.Column="6" Text="{l:Tr Status}" Style="{StaticResource RouteColumnHeader}" Margin="8,0,0,0" />
       </Grid>
       <ScrollViewer VerticalScrollBarVisibility="Visible" HorizontalScrollBarVisibility="Disabled" Padding="0,0,4,0">
-        <ItemsControl x:Name="CandidateRoutes" ItemsSource="{Binding Rows}" AutomationProperties.Name="候选线路">
+        <ItemsControl x:Name="CandidateRoutes" ItemsSource="{Binding Rows}" AutomationProperties.Name="{l:Tr Candidates}">
           <ItemsControl.ItemTemplate>
             <DataTemplate>
               <Border Style="{StaticResource RouteRow}">
@@ -133,12 +153,12 @@
                   </StackPanel>
                   <ContentControl Grid.Column="3" Content="{Binding EntryText}" Tag="{Binding EntryMs, Converter={StaticResource PingLevel}}"
                                   Style="{StaticResource PingPill}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                  AutomationProperties.Name="{Binding EntryText, StringFormat=本机实测 {0}}" />
+                                  AutomationProperties.Name="{Binding EntryText}" />
                   <TextBlock Grid.Column="4" Text="{Binding TypicalText}" TextAlignment="Center" VerticalAlignment="Center"
                              Style="{StaticResource SecondaryText}" />
                   <ContentControl Grid.Column="5" Content="{Binding TotalText}" Tag="{Binding TotalMs, Converter={StaticResource PingLevel}}"
                                   Style="{StaticResource PingPill}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                  AutomationProperties.Name="{Binding TotalText, StringFormat=总估算 {0}}" />
+                                  AutomationProperties.Name="{Binding TotalText}" />
                   <TextBlock Grid.Column="6" Text="{Binding Availability}" Margin="8,0" VerticalAlignment="Center"
                              Style="{StaticResource SecondaryText}" ToolTip="{Binding Availability}" />
                 </Grid>
@@ -149,6 +169,6 @@
       </ScrollViewer>
     </DockPanel>
     <TextBlock Grid.Row="4" Margin="0,8,0,0" Style="{StaticResource SecondaryText}"
-               Text="总估算为本机至入口的 ICMP 往返延迟加上 Valve 中继段典型延迟。实际对局路径由 Steam SDR 选择。" />
+               Text="{l:Tr EstimateExplanation}" />
   </Grid>
 </UserControl>

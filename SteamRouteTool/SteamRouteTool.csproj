@@ -21,6 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Strings\*.json" LogicalName="SteamRouteTool.Strings.%(Filename).json" WithCulture="false" />
     <Resource Include="DotaNetwork.ico" />
     <Resource Include="DotaNetwork.png" />
     <EmbeddedResource Include="Data\*.json" LogicalName="Dota2RouteTool.Data.%(Filename).json" />

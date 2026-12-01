@@ -7,7 +7,7 @@ namespace SteamRouteTool.Services;
 /// results in a second or two. Careful pings run one at a time with a longer timeout: many routers (flood protection) and
 /// ISPs drop ICMP replies when several pings are in flight, and on such networks only sequential pings get reliable answers.
 /// </summary>
-public sealed class PingService
+public class PingService
 {
     const int QuickConcurrency = 8;
     static readonly TimeSpan QuickTimeout = TimeSpan.FromMilliseconds(800);
@@ -17,13 +17,13 @@ public sealed class PingService
     readonly SemaphoreSlim carefulGate = new SemaphoreSlim(1, 1);
 
     /// <summary>Returns the round-trip time in ms, or null if the host didn't answer. Up to 8 quick pings run at once.</summary>
-    public Task<int?> PingQuicklyAsync(string address)
+    public virtual Task<int?> PingQuicklyAsync(string address)
     {
         return PingAsync(address, quickGate, QuickTimeout);
     }
 
     /// <summary>Returns the round-trip time in ms, or null if the host didn't answer. Waits for earlier careful pings to finish first.</summary>
-    public Task<int?> PingCarefullyAsync(string address)
+    public virtual Task<int?> PingCarefullyAsync(string address)
     {
         return PingAsync(address, carefulGate, CarefulTimeout);
     }
