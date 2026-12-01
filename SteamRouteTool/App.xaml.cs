@@ -35,7 +35,10 @@ public partial class App : Application
             http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = Timeout.InfiniteTimeSpan };
             http.DefaultRequestHeaders.UserAgent.ParseAdd("Dota2RouteTool/1.0");
             SdrCatalog catalog = new(db, new SdrConfigClient(http));
-            management = new ManagementViewModel(catalog, settingsStore, settingsStore.Load());
+            DotaSettings settings = settingsStore.Load();
+            AppTheme.Apply(settings.Theme);
+            AppTheme.FollowSystemChanges();
+            management = new ManagementViewModel(catalog, settingsStore, settings);
             diagnostics = new DiagnosticsViewModel(catalog, management);
         }
         catch (Exception ex) when (DiagnosticsViewModel.StorageError(ex))

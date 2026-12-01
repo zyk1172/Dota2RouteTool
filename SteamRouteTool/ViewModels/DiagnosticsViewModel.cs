@@ -48,6 +48,8 @@ public sealed partial class DiagnosticsViewModel : ObservableObject, IDisposable
     [ObservableProperty] Destination? selectedDestination;
     [ObservableProperty] IReadOnlyList<Destination> destinations = [];
     [ObservableProperty] IReadOnlyList<RouteEstimate> rows = [];
+    [ObservableProperty] int candidateCount;
+    [ObservableProperty] int estimatedCount;
     [ObservableProperty] string snapshotStatus = "";
     [ObservableProperty] string refreshStatus = "";
     [ObservableProperty] string resultStatus = "";
@@ -93,17 +95,19 @@ public sealed partial class DiagnosticsViewModel : ObservableObject, IDisposable
         if (snapshot is not { } current || SelectedDestination is not { } target)
         {
             Rows = [];
+            CandidateCount = EstimatedCount = 0;
             ResultStatus = "没有可用的目的地";
             return;
         }
         var result = measurements.GetValueOrDefault(current.Realm);
         var samples = measuringRealm == current.Realm ? partialSamples : result.Samples;
         Rows = DestinationRoutes.Estimate(current.Topology, target, samples ?? new Dictionary<string, int?>(), management.AppliedRelays);
-        int available = Rows.Count(row => !row.Blocked && row.TotalMs.HasValue);
+        CandidateCount = Rows.Count;
+        EstimatedCount = Rows.Count(row => !row.Blocked && row.TotalMs.HasValue);
         int blocked = Rows.Count(row => row.Blocked);
         string time = result.Samples is null ? "尚未测速" : $"实测于 {Stamp(result.Time)}";
         if (measuringRealm == current.Realm) { time = $"已测 {partialSamples?.Count ?? 0}/{addressCount} 个地址"; }
-        ResultStatus = $"{Rows.Count} 个候选组合 · {available} 条可估算 · {Rows.Count - available - blocked} 条缺数据 · {blocked} 条已屏蔽 · {time}";
+        ResultStatus = $"{CandidateCount - EstimatedCount - blocked} 条缺数据 · {blocked} 条已屏蔽 · {time}";
     }
 
     public async Task MeasureIfStaleAsync()

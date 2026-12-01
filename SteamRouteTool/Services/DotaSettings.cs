@@ -5,6 +5,7 @@ namespace SteamRouteTool.Services;
 
 public sealed class DotaSettings
 {
+    public string Theme { get; set; } = "System";
     public string? GamePath { get; set; }
     public SdrRealm ManagementRealm { get; set; }
     public SdrRealm? AppliedRealm { get; set; }

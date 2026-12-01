@@ -19,16 +19,35 @@ public sealed partial class RelayOption : ObservableObject
     [ObservableProperty] bool blocked;
 }
 
-public sealed class RelayGroup
+public sealed partial class RelayGroup : ObservableObject
 {
     public RelayGroup(Pop pop, IReadOnlySet<Relay> blocked)
     {
         Pop = pop;
         Relays = pop.Relays.Select(relay => new RelayOption(relay, blocked.Contains(relay))).ToArray();
+        foreach (RelayOption relay in Relays)
+        {
+            relay.PropertyChanged += (_, _) => OnPropertyChanged(nameof(IsBlocked));
+        }
     }
     internal Pop Pop { get; }
-    public string Name => $"{Pop.Description} ({Pop.Code})";
+    public string Name => Pop.Description;
+    public string Code => Pop.Code;
     public IReadOnlyList<RelayOption> Relays { get; }
+    [ObservableProperty] bool isExpanded;
+
+    public bool? IsBlocked
+    {
+        get
+        {
+            int count = Relays.Count(relay => relay.Blocked);
+            return count == 0 ? false : count == Relays.Count ? true : null;
+        }
+        set
+        {
+            foreach (RelayOption relay in Relays) { relay.Blocked = value == true; }
+        }
+    }
 }
 
 public sealed partial class ManagementViewModel : ObservableObject
@@ -48,6 +67,7 @@ public sealed partial class ManagementViewModel : ObservableObject
         this.catalog = catalog;
         this.store = store;
         this.settings = settings;
+        theme = settings.Theme is "Light" or "Dark" ? settings.Theme : "System";
         selectedRealm = Realms.FirstOrDefault(option => option.Value == settings.ManagementRealm) ?? Realms[0];
         gamePath = DotaInstall.Validate(settings.GamePath) ?? DotaInstall.Find() ?? "";
         BuildGroups(settings.Drafts.GetValueOrDefault(selectedRealm.Value) ??
@@ -63,7 +83,7 @@ public sealed partial class ManagementViewModel : ObservableObject
     [ObservableProperty] RealmChoice selectedRealm;
     [ObservableProperty] string gamePath;
     [ObservableProperty] IReadOnlyList<RelayGroup> groups = [];
-    [ObservableProperty] RelayGroup? selectedGroup;
+    [ObservableProperty] string theme;
     [ObservableProperty] IReadOnlyList<GamePreset> presets = [];
     [ObservableProperty] GamePreset? selectedPreset;
     [ObservableProperty] string presetName = "";
@@ -93,17 +113,24 @@ public sealed partial class ManagementViewModel : ObservableObject
         if (value != null) { PresetName = value.Name; }
     }
 
+    partial void OnThemeChanged(string value)
+    {
+        if (value is not ("Light" or "Dark" or "System")) { return; }
+        settings.Theme = value;
+        Save();
+        AppTheme.Apply(value);
+    }
+
     IEnumerable<Pop> GetPops(SdrRealm realm) => catalog.Get(realm, forFirewall: true).Topology.Pops.Values.Where(p => p.Relays.Count > 0);
 
     void BuildGroups(GamePreset? preset)
     {
-        string? code = SelectedGroup?.Pop.Code;
+        HashSet<string> expanded = Groups.Where(group => group.IsExpanded).Select(group => group.Code).ToHashSet();
         Pop[] pops = GetPops(SelectedRealm.Value).OrderBy(pop => pop.Description, StringComparer.CurrentCulture).ToArray();
         HashSet<Relay> blocked = preset is null ? [] : PresetLogic.Resolve(preset, pops);
-        Groups = pops.Select(pop => new RelayGroup(pop, blocked)).ToArray();
+        Groups = pops.Select(pop => new RelayGroup(pop, blocked) { IsExpanded = expanded.Contains(pop.Code) }).ToArray();
         foreach (RelayOption row in Groups.SelectMany(group => group.Relays))
             row.PropertyChanged += (_, _) => selectedDraftChanged = true;
-        SelectedGroup = Groups.FirstOrDefault(group => group.Pop.Code == code) ?? Groups.FirstOrDefault();
     }
 
     void UpdatePresets(string? active = null)
@@ -172,20 +199,6 @@ public sealed partial class ManagementViewModel : ObservableObject
         dotaWasRunning = null;
         Save();
         Message = settings.AppliedRealm.HasValue ? "路径已保存。请重新应用屏蔽以更新已存在的规则" : "Dota 2 路径已保存";
-    }
-
-    [RelayCommand]
-    void BlockGroup()
-    {
-        if (SelectedGroup is { } group)
-            foreach (RelayOption row in group.Relays) { row.Blocked = true; }
-    }
-
-    [RelayCommand]
-    void AllowGroup()
-    {
-        if (SelectedGroup is { } group)
-            foreach (RelayOption row in group.Relays) { row.Blocked = false; }
     }
 
     [RelayCommand]

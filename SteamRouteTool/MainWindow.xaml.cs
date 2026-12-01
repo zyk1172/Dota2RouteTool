@@ -7,14 +7,17 @@ namespace SteamRouteTool;
 
 public partial class MainWindow : Window
 {
+    public string VersionText { get; } = $"v{typeof(MainWindow).Assembly.GetName().Version?.ToString(3)}";
+
     public MainWindow()
     {
         InitializeComponent();
         PreviewKeyDown += (_, args) =>
         {
-            if (args.Key == Key.F5 && DataContext is AppPages pages && pages.Diagnostics.MeasureCommand.CanExecute(null))
+            if (args.Key == Key.F5 && Keyboard.Modifiers == ModifierKeys.None && DataContext is AppPages pages)
             {
-                pages.Diagnostics.MeasureCommand.Execute(null);
+                DiagnosticsPage.IsSelected = true;
+                if (pages.Diagnostics.MeasureCommand.CanExecute(null)) { pages.Diagnostics.MeasureCommand.Execute(null); }
                 args.Handled = true;
             }
         };
