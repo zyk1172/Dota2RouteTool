@@ -34,8 +34,11 @@ public class WindowNavigationTests
         string directory = Directory.CreateTempSubdirectory("dota-ui-test-").FullName;
         try
         {
-            TestApplication app = new();
-            app.InitializeComponent();
+            Application app = new() { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+            app.Resources.MergedDictionaries.Add(new ResourceDictionary
+            {
+                Source = new Uri("pack://application:,,,/Dota2RouteTool;component/Themes/AppResources.xaml")
+            });
             using HttpClient http = new();
             string executable = Path.Combine(directory, "dota2.exe");
             File.WriteAllText(executable, "");
@@ -94,10 +97,4 @@ public class WindowNavigationTests
     }
 
     static void DrainDispatcher(Window window) => window.Dispatcher.Invoke(window.UpdateLayout, DispatcherPriority.ApplicationIdle);
-
-    sealed class TestApplication : App
-    {
-        // Construct view models with temporary settings and snapshots instead of starting the background services.
-        protected override void OnStartup(StartupEventArgs e) { }
-    }
 }
