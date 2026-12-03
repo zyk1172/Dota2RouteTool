@@ -41,6 +41,25 @@ public sealed class DotaFirewall
 
     public void Clear() => Replace([]);
 
+    internal IReadOnlyList<Rule> Snapshot() => Read(createPolicy());
+    internal void Restore(IReadOnlyList<Rule> rules) => Replace(rules);
+
+    public int GetDisabledActiveProfiles()
+    {
+        object policy = createPolicy();
+        int active = ((dynamic)policy).CurrentProfileTypes;
+        return GetDisabledActiveProfiles(active, profile => (bool)policy.GetType().InvokeMember("FirewallEnabled",
+            System.Reflection.BindingFlags.GetProperty, null, policy, [profile])!);
+    }
+
+    internal static int GetDisabledActiveProfiles(int active, Func<int, bool> isEnabled)
+    {
+        int disabled = 0;
+        foreach (int profile in new[] { 1, 2, 4 })
+            if ((active & profile) != 0 && !isEnabled(profile)) { disabled |= profile; }
+        return disabled;
+    }
+
     internal void Replace(IReadOnlyList<Rule> desired)
     {
         dynamic policy = createPolicy();

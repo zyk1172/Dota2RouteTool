@@ -11,16 +11,16 @@
     <EnableCompressionInSingleFile Condition="'$(PublishSingleFile)' == 'true'">true</EnableCompressionInSingleFile>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <!-- WPF0001: Application.ThemeMode (the Windows 11 Fluent theme) is marked experimental. -->
-    <NoWarn>$(NoWarn);WPF0001</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
+    <PackageReference Include="WPF-UI" Version="4.3.0" />
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Strings\*.json" LogicalName="SteamRouteTool.Strings.%(Filename).json" WithCulture="false" />
     <Resource Include="DotaNetwork.ico" />
     <Resource Include="DotaNetwork.png" />
     <EmbeddedResource Include="Data\*.json" LogicalName="Dota2RouteTool.Data.%(Filename).json" />

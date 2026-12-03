@@ -1,3 +1,5 @@
+using SteamRouteTool.Localization;
+
 namespace SteamRouteTool.Models;
 
 public enum SdrRealm { Global, China }
@@ -5,7 +7,7 @@ public enum SdrRealm { Global, China }
 public static class SdrRealms
 {
     public static string WireName(this SdrRealm realm) => realm == SdrRealm.China ? "steamchina" : "steamglobal";
-    public static string DisplayName(this SdrRealm realm) => realm == SdrRealm.China ? "蒸汽平台" : "国际服";
+    public static string DisplayName(this SdrRealm realm) => Loc.T(realm == SdrRealm.China ? "蒸汽平台" : "国际服");
 }
 
 public sealed record SdrTopology(long Revision, IReadOnlyDictionary<string, Pop> Pops,
@@ -25,7 +27,10 @@ public sealed record SdrSnapshot(SdrRealm Realm, DateTimeOffset Fetched, string 
     public bool IsOfficial => Source is "api.steampowered.com" or "api.steamchina.com";
 }
 
-public sealed record Destination(string Name, IReadOnlyList<string> Codes);
+public sealed record Destination(string Name, IReadOnlyList<string> Codes)
+{
+    public string DisplayName => Loc.T(Name);
+}
 
 public sealed record RouteEstimate(Pop Entry, Pop Target, int? EntryMs, int? TypicalMs, bool Blocked, bool PartlyBlocked, bool Probed)
 {
@@ -35,8 +40,8 @@ public sealed record RouteEstimate(Pop Entry, Pop Target, int? EntryMs, int? Typ
     public string EntryText => Format(EntryMs);
     public string TypicalText => Format(TypicalMs);
     public string TotalText => Format(TotalMs);
-    public string Availability => Blocked ? "已屏蔽" : (PartlyBlocked ? "部分屏蔽 · " : "") +
-        (TypicalMs is null ? "缺少中继段数据" : EntryMs is null ? (Probed ? "ICMP 无响应" : "等待实测") : "可估算");
+    public string Availability => Blocked ? Loc.T("已屏蔽") : (PartlyBlocked ? Loc.T("部分屏蔽") + " · " : "") +
+        Loc.T(TypicalMs is null ? "缺少中继段数据" : EntryMs is null ? (Probed ? "ICMP 无响应" : "等待实测") : "可估算");
 
     static string Format(int? value) => value is int ms ? $"{ms} ms" : "—";
 }
