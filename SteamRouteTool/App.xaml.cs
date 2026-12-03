@@ -54,7 +54,7 @@ public partial class App : Application
             return;
         }
 
-        MainWindow window = new() { DataContext = new AppPages(diagnostics, management, preferences) };
+        MainWindow window = new(new AppPages(diagnostics, management, preferences));
         MainWindow = window;
         tray = new NotifyIcon { Text = Loc.T("AppTitle"), Visible = true };
         void ShowWindow()
@@ -134,6 +134,7 @@ public partial class App : Application
         exiting = true;
         refreshTimer?.Stop();
         processTimer?.Stop();
+        AppTheme.StopFollowingSystemChanges();
         diagnostics?.Dispose();
         preferences?.Dispose();
         management?.SaveDraft();

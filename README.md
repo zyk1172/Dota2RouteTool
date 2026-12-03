@@ -19,4 +19,6 @@ dotnet publish SteamRouteTool/SteamRouteTool.csproj -c Release -r win-x64 --self
 
 应用需要管理员权限来管理 Windows 防火墙。若仍使用原版 Steam Route Tool，其整机规则需在原工具中管理。
 
+Windows 界面使用 [WPF UI](https://github.com/lepoco/wpfui) 的 Fluent 主题、控件和动效。
+
 本项目基于 eyyMinda 维护的 [Steam Route Tool](https://github.com/eyyMinda/SteamRouteTool) 和 Froody 的[原始项目](https://github.com/dfrood/SteamRouteTool)。授权遵循 [GPL-3.0](LICENSE)。Dota 2 属于 Valve，本项目是独立社区工具。

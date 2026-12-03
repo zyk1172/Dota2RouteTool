@@ -1,35 +1,72 @@
 using System.Windows;
 using System.Windows.Input;
-using SteamRouteTool.Services;
 using SteamRouteTool.ViewModels;
+using SteamRouteTool.Views;
+using Wpf.Ui.Abstractions;
+using Wpf.Ui.Animations;
+using Wpf.Ui.Controls;
 
 namespace SteamRouteTool;
 
-public partial class MainWindow : Window
+public partial class MainWindow : FluentWindow, INavigationViewPageProvider
 {
-    public string VersionText { get; } = $"v{typeof(MainWindow).Assembly.GetName().Version?.ToString(3)}";
+    readonly AppPages pages;
+    DiagnosticsView? diagnosticsView;
+    ManagementView? managementView;
+    SettingsView? settingsView;
+    AboutView? aboutView;
+    Type openingPage = typeof(DiagnosticsView);
 
-    public MainWindow()
+    public MainWindow(AppPages pages)
     {
+        this.pages = pages;
         InitializeComponent();
-        PreviewKeyDown += (_, args) =>
-        {
-            if (args.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control)
-            {
-                ManagementPage.IsSelected = true;
-                ManagementContent.FocusSearch();
-                args.Handled = true;
-            }
-            else if (args.Key == Key.F5 && Keyboard.Modifiers == ModifierKeys.None && DataContext is AppPages pages)
-            {
-                DiagnosticsPage.IsSelected = true;
-                if (pages.Diagnostics.MeasureCommand.CanExecute(null)) { pages.Diagnostics.MeasureCommand.Execute(null); }
-                args.Handled = true;
-            }
-        };
+        Navigation.SetPageProviderService(this);
+        Navigation.Navigating += (_, _) => Navigation.Transition =
+            SystemParameters.ClientAreaAnimation ? Transition.FadeInWithSlide : Transition.None;
+        Loaded += OnFirstLoad;
+        PreviewKeyDown += OnShortcut;
     }
 
-    public void ShowSettings() => SettingsPage.IsSelected = true;
+    void OnFirstLoad(object sender, RoutedEventArgs e)
+    {
+        Loaded -= OnFirstLoad;
+        Navigation.Navigate(openingPage);
+    }
 
-    void OpenProject(object sender, RoutedEventArgs args) => Shell.Open("https://github.com/zyk1172/Dota2RouteTool");
+    object? INavigationViewPageProvider.GetPage(Type pageType)
+    {
+        if (pageType == typeof(DiagnosticsView))
+            return diagnosticsView ??= new DiagnosticsView { DataContext = pages.Diagnostics };
+        if (pageType == typeof(ManagementView))
+            return managementView ??= new ManagementView { DataContext = pages.Management };
+        if (pageType == typeof(SettingsView))
+            return settingsView ??= new SettingsView { DataContext = pages.Settings };
+        if (pageType == typeof(AboutView))
+            return aboutView ??= new AboutView();
+        return null;
+    }
+
+    void OnShortcut(object sender, KeyEventArgs args)
+    {
+        if (args.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control)
+        {
+            Navigation.Navigate(typeof(ManagementView));
+            managementView?.FocusSearch();
+            args.Handled = true;
+        }
+        else if (args.Key == Key.F5 && Keyboard.Modifiers == ModifierKeys.None)
+        {
+            Navigation.Navigate(typeof(DiagnosticsView));
+            if (pages.Diagnostics.MeasureCommand.CanExecute(null))
+                pages.Diagnostics.MeasureCommand.Execute(null);
+            args.Handled = true;
+        }
+    }
+
+    public void ShowSettings()
+    {
+        if (IsLoaded) { Navigation.Navigate(typeof(SettingsView)); }
+        else { openingPage = typeof(SettingsView); }
+    }
 }
